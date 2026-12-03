@@ -1,11 +1,16 @@
 #include "Particle.h"
+#include <raylib.h>
+#include <algorithm>
+#include <iterator>
 #include <vector>
 #include <random>
 
 constexpr int kParticleCount = 100;
 constexpr int kScreenWidth  = 1280;
 constexpr int kScreenHeight = 720;
-
+constexpr float kGravity     = 800.0f;
+constexpr float kRestitution = 0.8f;
+const Rectangle bounds{0.0f, 0.0f, kScreenWidth, kScreenHeight};
 
 int main()
 {
@@ -38,10 +43,12 @@ int main()
 
     while(!WindowShouldClose())
     {
-        auto dt = GetFrameTime();
+        const float dt = std::min(GetFrameTime(), 1.0f / 30.0f);
         for(auto& p : particles)
         {
+            p.accelerate({0.0f, kGravity}, dt);
             p.update(dt);
+            p.bounce(bounds, kRestitution);
         }
 
         BeginDrawing();
