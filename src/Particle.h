@@ -24,11 +24,10 @@ class Particle
         void update(float dt) noexcept;
         void accelerate(Vector2 a, float dt) noexcept;
         void bounce(const Rectangle& bounds, float restitution) noexcept;
+        void resolveCollision(Particle& other, float restitution) noexcept;
 
         const Vector2& position() const noexcept {return position_;}
         const Vector2& velocity() const noexcept {return velocity_;}
 
         float speed() const noexcept {return Vector2Length(velocity_);}
-        
-
 };
