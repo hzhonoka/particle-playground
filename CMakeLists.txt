@@ -25,11 +25,25 @@ FetchContent_Declare(raylib
 )
 FetchContent_MakeAvailable(raylib)
 
+# 把 raylib 的头文件当作系统头文件：只报告我们自己代码的警告，
+# 不报告第三方库内部的警告（例如 raymath.h 的初始化列表风格）。
+set_target_properties(raylib PROPERTIES
+  INTERFACE_SYSTEM_INCLUDE_DIRECTORIES $<TARGET_PROPERTY:raylib,INTERFACE_INCLUDE_DIRECTORIES>
+)
+
 add_executable(particle_playground
   src/main.cpp
+  src/Particle.cpp
 )
 
 target_link_libraries(particle_playground PRIVATE raylib)
+
+# 编译警告：让编译器帮忙发现问题
+if(MSVC)
+  target_compile_options(particle_playground PRIVATE /W4)
+else()
+  target_compile_options(particle_playground PRIVATE -Wall -Wextra -Wpedantic)
+endif()
 
 # 在 Windows 上以 GUI 子系统链接会隐藏控制台；这里保留控制台，方便看 printf 调试输出。
 if(WIN32)
